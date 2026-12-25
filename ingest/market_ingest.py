@@ -17,10 +17,12 @@ Output format per player_id:
   }
 """
 from __future__ import annotations
+
 import json
 import logging
 import os
 from pathlib import Path
+
 log = logging.getLogger(__name__)
 
 def ingest_markets(event_id: str) -> dict[str, dict]:

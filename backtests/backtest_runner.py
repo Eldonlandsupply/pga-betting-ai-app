@@ -23,9 +23,8 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
-
 
 log = logging.getLogger(__name__)
 
@@ -98,7 +97,7 @@ def run_backtest(
 
     output = {
         "backtest_id": f"backtest_{start_season}_{end_season}_{model_version}",
-        "run_timestamp": datetime.utcnow().isoformat(),
+        "run_timestamp": datetime.now(UTC).isoformat(),
         "config": {
             "start_season": start_season,
             "end_season": end_season,
@@ -446,7 +445,7 @@ def _load_historical_events(start: int, end: int, tour: str) -> list:
                     event = json.load(f)
                 if tour == "all" or event.get("tour", "PGA") == tour:
                     events.append(event)
-            except Exception as e:
+            except (OSError, json.JSONDecodeError, UnicodeDecodeError, TypeError, ValueError) as e:
                 log.warning(f"Could not load {event_file}: {e}")
     return events
 

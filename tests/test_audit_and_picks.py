@@ -3,24 +3,23 @@ tests/test_audit_and_picks.py
 ------------------------------
 Tests for post-event audit, adversarial review, and picks engine logic.
 """
-import sys
 import unittest
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from audit.post_event_audit import (  # noqa: E402
-    _grade_pick, _grade_by_market, _compute_pnl,
-    _compute_expected_ev, _assess_model_direction, _compute_metrics,
+from audit.post_event_audit import (
+    _assess_model_direction,
+    _compute_expected_ev,
+    _compute_metrics,
+    _compute_pnl,
+    _grade_by_market,
+    _grade_pick,
 )
-from picks.adversarial_review import (  # noqa: E402
-    run_adversarial_review, _compute_kill_score, _downgrade_tier,
+from picks.adversarial_review import (
+    _compute_kill_score,
     _detect_correlated_stacks,
+    _downgrade_tier,
+    run_adversarial_review,
 )
-from picks.card_builder import build_betting_card, build_markdown_card  # noqa: E402
-
+from picks.card_builder import build_betting_card, build_markdown_card
 
 # ---------------------------------------------------------------------------
 # Audit grading tests

@@ -249,7 +249,9 @@ elif page == "Model Health":
                 bar_val = int(v * 100)
                 st.markdown(f"**{k}**: {v:.3f}")
                 st.progress(bar_val)
-        except Exception as e:
+        except ImportError as e:
+            st.error(f"Could not load weights: {e}")
+        except (OSError, yaml.YAMLError, AttributeError, TypeError, ValueError) as e:
             st.error(f"Could not load weights: {e}")
 
     with col2:

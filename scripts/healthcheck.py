@@ -11,12 +11,14 @@ Exit 0 = healthy. Exit 1 = unhealthy (prints all failures).
 """
 from __future__ import annotations
 
+import logging
 import os
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PLACEHOLDER = {"YOUR_OPENAI_API_KEY", "YOUR_ODDS_API_KEY", "CHANGE_ME", "TODO", ""}
+log = logging.getLogger(__name__)
 
 failures: list[str] = []
 
@@ -41,7 +43,7 @@ def check_yaml(rel_path: str) -> None:
         return
     try:
         yaml.safe_load(p.read_text())
-    except Exception as exc:
+    except (yaml.YAMLError, OSError, UnicodeDecodeError) as exc:
         failures.append(f"CONFIG PARSE ERROR {rel_path}: {exc}")
 
 
@@ -51,7 +53,11 @@ def check_import(module_path: str) -> None:
     try:
         import importlib
         importlib.import_module(module_path)
+    except ImportError as exc:
+        failures.append(f"IMPORT ERROR {module_path}: {exc}")
     except Exception as exc:
+        # Module import can raise any exception during initialization.
+        log.exception("IMPORT ERROR %s", module_path)
         failures.append(f"IMPORT ERROR {module_path}: {exc}")
 
 
@@ -62,7 +68,7 @@ def check_output_dir(path_str: str) -> None:
         test_file = p / ".healthcheck_probe"
         test_file.write_text("ok")
         test_file.unlink()
-    except Exception as exc:
+    except OSError as exc:
         failures.append(f"OUTPUT DIR NOT WRITABLE {path_str}: {exc}")
 
 

@@ -14,7 +14,7 @@ and auditable. Order within categories is always by edge descending.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 log = logging.getLogger(__name__)
 
@@ -41,7 +41,7 @@ def build_betting_card(raw_picks: dict) -> dict:
     Returns structured card ready for adversarial review and reporting.
     """
     card = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "safe_bets":         _format_category(raw_picks.get("safe_bets", [])),
         "value_bets":        _format_category(raw_picks.get("value_bets", [])),
         "upside_outrights":  _format_category(raw_picks.get("upside_outrights", [])),
@@ -64,7 +64,7 @@ def build_markdown_card(event_id: str, reviewed_card: dict) -> str:
     This is the human-readable output published weekly.
     """
     lines = []
-    ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    ts = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
 
     lines += [
         f"# Weekly Betting Card — {event_id}",

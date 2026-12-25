@@ -26,9 +26,9 @@ from __future__ import annotations
 
 import logging
 import random
+from typing import Any
 
 import numpy as np
-from typing import Any
 
 log = logging.getLogger(__name__)
 
@@ -252,9 +252,8 @@ def _apply_cut(round_scores: dict, cut_position: int):
         cut_line = sorted_totals[cut_position - 1]
 
     for pid, scores in round_scores.items():
-        if len(scores) >= 2:
-            if sum(scores[:2]) > cut_line:
-                round_scores[pid] = [None]  # Missed cut marker
+        if len(scores) >= 2 and sum(scores[:2]) > cut_line:
+            round_scores[pid] = [None]  # Missed cut marker
 
 
 def _missed_cut(scores: list, cut_position: int | None) -> bool:

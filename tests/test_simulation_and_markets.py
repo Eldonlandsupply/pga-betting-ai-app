@@ -2,21 +2,19 @@
 tests/test_simulation.py
 tests/test_markets.py
 """
-import sys
 import unittest
-from pathlib import Path
+from datetime import UTC, datetime, timedelta
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from simulations.monte_carlo import simulate_tournament, compute_h2h_probabilities  # noqa: E402
-from markets.line_tracker import (  # noqa: E402
-    track_event_lines, compute_edge,
-    _decimal_to_implied_prob, _american_to_decimal,
-    _hold_adjusted_prob, _compute_disagreement, _classify_movement,
+from markets.line_tracker import (
+    _american_to_decimal,
+    _classify_movement,
+    _compute_disagreement,
+    _decimal_to_implied_prob,
+    _hold_adjusted_prob,
+    compute_edge,
+    track_event_lines,
 )
-
+from simulations.monte_carlo import compute_h2h_probabilities, simulate_tournament
 
 # ---------------------------------------------------------------------------
 # Monte Carlo simulation tests
@@ -40,7 +38,7 @@ class TestMonteCarlo(unittest.TestCase):
     def test_top20_prob_higher_than_win_prob(self):
         players = self._make_players(50)
         results = simulate_tournament("test_event", players, n_simulations=1000, tour="PGA")
-        for pid, r in results.items():
+        for r in results.values():
             self.assertGreaterEqual(r["top20_prob"], r["top10_prob"])
             self.assertGreaterEqual(r["top10_prob"], r["top5_prob"])
             self.assertGreaterEqual(r["top5_prob"], r["win_prob"])
@@ -58,7 +56,7 @@ class TestMonteCarlo(unittest.TestCase):
     def test_liv_no_cut_all_players_have_finish(self):
         players = self._make_players(48)
         results = simulate_tournament("test_liv", players, n_simulations=500, tour="LIV", apply_cut=False)
-        for pid, r in results.items():
+        for r in results.values():
             self.assertIsNone(r["make_cut_prob"])   # LIV: no cut
             self.assertIsNotNone(r["win_prob"])
 
@@ -165,8 +163,7 @@ class TestLineTracker(unittest.TestCase):
         self.assertIn(_classify_movement(None), ("unknown",))
 
     def test_track_event_lines_returns_per_player_structure(self):
-        from datetime import datetime, timezone, timedelta
-        ts = (datetime.now(timezone.utc) - timedelta(minutes=5)).isoformat()
+        ts = (datetime.now(UTC) - timedelta(minutes=5)).isoformat()
         raw_markets = {
             "outright": {
                 "player_a": {
@@ -184,8 +181,7 @@ class TestLineTracker(unittest.TestCase):
         self.assertFalse(outright["is_stale"])
 
     def test_stale_line_detected(self):
-        from datetime import datetime, timezone, timedelta
-        old_ts = (datetime.now(timezone.utc) - timedelta(hours=72)).isoformat()
+        old_ts = (datetime.now(UTC) - timedelta(hours=72)).isoformat()
         raw_markets = {
             "outright": {
                 "old_player": {

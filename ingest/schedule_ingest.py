@@ -59,10 +59,9 @@ def detect_current_event() -> dict | None:
     for event in schedule:
         start = _parse_date(event.get("start_date"))
         end   = _parse_date(event.get("end_date"))
-        if start and end:
+        if start and end and start <= today + timedelta(days=7) and end >= today:
             # Event is current or starts within next 7 days
-            if start <= today + timedelta(days=7) and end >= today:
-                return _normalize_event(event)
+            return _normalize_event(event)
 
     log.warning("No current or upcoming event found in schedule.")
     return None
@@ -141,7 +140,7 @@ def _load_cached_schedule() -> list | None:
         try:
             with open(SCHEDULE_CACHE_PATH) as f:
                 return json.load(f)
-        except Exception as e:
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError, TypeError, ValueError) as e:
             log.warning(f"Could not load schedule cache: {e}")
     return None
 
@@ -152,7 +151,7 @@ def _load_override() -> dict | None:
         try:
             with open(SCHEDULE_OVERRIDE_PATH) as f:
                 return json.load(f)
-        except Exception as e:
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError, TypeError, ValueError) as e:
             log.warning(f"Could not load schedule override: {e}")
     return None
 
@@ -162,5 +161,5 @@ def _parse_date(date_str: str | None) -> date | None:
         return None
     try:
         return datetime.strptime(date_str[:10], "%Y-%m-%d").date()
-    except Exception:
+    except (ValueError, TypeError, IndexError):
         return None

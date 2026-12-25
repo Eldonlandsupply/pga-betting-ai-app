@@ -49,6 +49,7 @@ def _run(cmd: list[str], timeout: int = 120) -> tuple[int, str, str]:
         text=True,
         timeout=timeout,
         env={**os.environ, "PYTHONPATH": str(PGA_REPO)},
+        check=False,
     )
     return result.returncode, result.stdout, result.stderr
 

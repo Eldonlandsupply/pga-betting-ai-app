@@ -3,20 +3,26 @@ tests/test_features.py
 -----------------------
 Unit tests for all feature engineering modules.
 """
-import sys
 import unittest
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from features.player_baseline import build_baselines, _weighted_mean, _field_strength_weight  # noqa: E402
-from features.recent_form import build_form_features, _regress_putting, _compute_form_trend  # noqa: E402
-from features.volatility import build_volatility_profiles, _compute_ceiling, _compute_consistency, _classify_tier  # noqa: E402
-from features.contextual_flags import build_contextual_flags, _weeks_since  # noqa: E402
-from features.market_signals import build_market_signals  # noqa: E402
-
+from features.contextual_flags import _weeks_since, build_contextual_flags
+from features.market_signals import build_market_signals
+from features.player_baseline import (
+    _field_strength_weight,
+    _weighted_mean,
+    build_baselines,
+)
+from features.recent_form import (
+    _compute_form_trend,
+    _regress_putting,
+    build_form_features,
+)
+from features.volatility import (
+    _classify_tier,
+    _compute_ceiling,
+    _compute_consistency,
+    build_volatility_profiles,
+)
 
 # ---------------------------------------------------------------------------
 # Helpers

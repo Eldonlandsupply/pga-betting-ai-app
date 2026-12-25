@@ -2,10 +2,12 @@
 ingest/stats_ingest.py — Player strokes gained and stat ingestion.
 """
 from __future__ import annotations
+
 import json
 import logging
 import os
 from pathlib import Path
+
 log = logging.getLogger(__name__)
 
 def ingest_player_stats(player_ids: list[str]) -> dict[str, dict]:
