@@ -28,14 +28,14 @@ import json
 import logging
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.validate_event_packet import validate_packet  # noqa: E402
+from scripts.validate_event_packet import validate_packet
 
 log = logging.getLogger("pga.scan")
 
@@ -65,8 +65,8 @@ def _call_llm(packet: dict, model: str, api_key: str, dry_run: bool) -> str:
         return "[DRY RUN] LLM call skipped. Packet validated successfully."
 
     try:
-        import urllib.request
         import urllib.error
+        import urllib.request
     except ImportError:
         log.error("urllib not available — unexpected")
         raise SystemExit(1)
@@ -110,7 +110,7 @@ def _call_llm(packet: dict, model: str, api_key: str, dry_run: bool) -> str:
         body = exc.read().decode("utf-8", "replace")
         log.error("OpenAI API error %s: %s", exc.code, body)
         raise SystemExit(1)
-    except Exception as exc:
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError, IndexError, TypeError, OSError) as exc:
         log.error("LLM call failed: %s", exc)
         raise SystemExit(1)
 
@@ -118,7 +118,7 @@ def _call_llm(packet: dict, model: str, api_key: str, dry_run: bool) -> str:
 def _write_output(result: str, packet: dict, output_dir: Path) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
     tournament = packet.get("event", {}).get("tournament", "unknown").replace(" ", "_").lower()
-    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    ts = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     out_path = output_dir / f"picks_{tournament}_{ts}.md"
     out_path.write_text(result, encoding="utf-8")
     return out_path
@@ -157,7 +157,7 @@ def main() -> int:
     log.info("Validating event packet: %s", args.packet)
     errors = validate_packet(
         packet,
-        now=datetime.now(timezone.utc),
+        now=datetime.now(UTC),
         stale_line_minutes=args.stale_line_minutes,
     )
 

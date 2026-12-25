@@ -1,8 +1,10 @@
 """ingest/results_ingest.py"""
 from __future__ import annotations
+
 import json
 import logging
 from pathlib import Path
+
 log = logging.getLogger(__name__)
 
 def ingest_results(event_id: str) -> dict:

@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 log = logging.getLogger(__name__)
@@ -108,7 +108,7 @@ def run_post_event_audit(event_id: str, results: dict) -> dict:
     # Compile output
     audit_output = {
         "event_id": event_id,
-        "audit_timestamp": datetime.utcnow().isoformat(),
+        "audit_timestamp": datetime.now(UTC).isoformat(),
         "picks_graded": len(graded_picks),
         "metrics": metrics,
         "graded_picks": graded_picks,
@@ -377,7 +377,7 @@ def _detect_cross_week_patterns(event_id: str, current_failures: list) -> list:
                 for failure in prev_audit.get("failures", []):
                     cause = failure.get("failure_cause", "other")
                     cause_counts[cause] = cause_counts.get(cause, 0) + 1
-            except Exception as e:
+            except (OSError, json.JSONDecodeError, UnicodeDecodeError, TypeError, ValueError) as e:
                 log.warning(f"Could not load audit file {audit_file}: {e}")
 
     # Add current event

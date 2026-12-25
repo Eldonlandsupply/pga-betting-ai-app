@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -212,7 +212,7 @@ def _build_candidate(
         "sharp_signal":          market_tracker.get("sharp_signal", False),
         "book_disagreement_score": market_tracker.get("book_disagreement_score", 0),
         "hours_since_line_update": market_tracker.get("hours_since_update"),
-        "created_at":            datetime.now(timezone.utc).isoformat(),
+        "created_at":            datetime.now(UTC).isoformat(),
     }
 
 
@@ -235,7 +235,7 @@ def _generate_h2h_candidates(
     candidates = []
     h2h_markets = markets.get("h2h", {})
 
-    for matchup_key, matchup_data in h2h_markets.items():
+    for matchup_data in h2h_markets.values():
         pid_a = matchup_data.get("player_a_id")
         pid_b = matchup_data.get("player_b_id")
 
@@ -284,7 +284,7 @@ def _generate_h2h_candidates(
                 "h2h_median_finish_a": h2h.get("a_median_finish"),
                 "h2h_median_finish_b": h2h.get("b_median_finish"),
                 "risk_flags":        model_outputs.get(pid, {}).get("risk_flags", []),
-                "created_at":        datetime.now(timezone.utc).isoformat(),
+                "created_at":        datetime.now(UTC).isoformat(),
             })
 
     return candidates

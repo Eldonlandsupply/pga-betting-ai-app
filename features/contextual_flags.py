@@ -133,5 +133,5 @@ def _weeks_since(date_str: str | None) -> float | None:
         event_date = date(int(parts[0]), int(parts[1]), int(parts[2]))
         delta = date.today() - event_date
         return delta.days / 7.0
-    except Exception:
+    except (ValueError, TypeError, IndexError, AttributeError):
         return None

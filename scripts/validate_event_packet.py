@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -82,11 +82,14 @@ def validate_packet(packet: dict[str, Any], now: datetime, stale_line_minutes: i
 
         min_odds = rec.get("min_acceptable_odds")
         no_play_odds = rec.get("no_play_below_odds")
-        if isinstance(min_odds, (int, float)) and isinstance(no_play_odds, (int, float)):
-            if no_play_odds > min_odds:
-                errors.append(
-                    f"recommendations[{idx}] invalid thresholds: no_play_below_odds > min_acceptable_odds"
-                )
+        if (
+            isinstance(min_odds, (int, float))
+            and isinstance(no_play_odds, (int, float))
+            and no_play_odds > min_odds
+        ):
+            errors.append(
+                f"recommendations[{idx}] invalid thresholds: no_play_below_odds > min_acceptable_odds"
+            )
 
     data_quality = packet.get("data_quality")
     if not isinstance(data_quality, dict):
@@ -135,7 +138,7 @@ def validate_packet(packet: dict[str, Any], now: datetime, stale_line_minutes: i
         except ValueError:
             errors.append(f"markets[{idx}] invalid timestamp format")
             continue
-        age_minutes = (now - ts.astimezone(timezone.utc)).total_seconds() / 60
+        age_minutes = (now - ts.astimezone(UTC)).total_seconds() / 60
         if age_minutes > stale_line_minutes:
             errors.append(f"markets[{idx}] stale line timestamp")
 
@@ -149,7 +152,7 @@ def main() -> int:
     args = parser.parse_args()
 
     packet = json.loads(args.packet_json.read_text(encoding="utf-8"))
-    errors = validate_packet(packet, now=datetime.now(timezone.utc), stale_line_minutes=args.stale_line_minutes)
+    errors = validate_packet(packet, now=datetime.now(UTC), stale_line_minutes=args.stale_line_minutes)
 
     if errors:
         for error in errors:

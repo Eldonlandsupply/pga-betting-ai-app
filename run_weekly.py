@@ -26,29 +26,28 @@ import logging
 import sys
 from datetime import datetime
 
-# Internal imports
-from ingest.schedule_ingest import detect_current_event
-from ingest.field_ingest import ingest_field
-from ingest.stats_ingest import ingest_player_stats
-from ingest.market_ingest import ingest_markets
-from ingest.weather_ingest import ingest_weather
-from ingest.results_ingest import ingest_results
-from features.player_baseline import build_baselines
-from features.recent_form import build_form_features
-from features.course_fit import build_course_fit_features
-from features.volatility import build_volatility_profiles
-from features.market_signals import build_market_signals
-from features.contextual_flags import build_contextual_flags
-from models.ensemble import run_ensemble
-from simulations.run_simulation import run_tournament_simulation
-from picks.picks_engine import generate_picks
-from picks.card_builder import build_betting_card
-from picks.adversarial_review import run_adversarial_review
 from audit.post_event_audit import run_post_event_audit
 from audit.weight_updater import check_and_update_weights
-from reports.weekly_card_report import publish_weekly_card
+from features.contextual_flags import build_contextual_flags
+from features.course_fit import build_course_fit_features
+from features.market_signals import build_market_signals
+from features.player_baseline import build_baselines
+from features.recent_form import build_form_features
+from features.volatility import build_volatility_profiles
+from ingest.field_ingest import ingest_field
+from ingest.market_ingest import ingest_markets
+from ingest.results_ingest import ingest_results
+from ingest.schedule_ingest import detect_current_event
+from ingest.stats_ingest import ingest_player_stats
+from ingest.weather_ingest import ingest_weather
+from models.ensemble import run_ensemble
+from picks.adversarial_review import run_adversarial_review
+from picks.card_builder import build_betting_card
+from picks.picks_engine import generate_picks
 from reports.analyst_report import publish_analyst_report
 from reports.post_event_report import publish_post_event_report
+from reports.weekly_card_report import publish_weekly_card
+from simulations.run_simulation import run_tournament_simulation
 
 # Logging setup
 logging.basicConfig(

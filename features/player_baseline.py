@@ -278,5 +278,5 @@ def _parse_date_ordinal(date_str: str) -> int:
     try:
         parts = date_str.split("-")
         return date(int(parts[0]), int(parts[1]), int(parts[2])).toordinal()
-    except Exception:
+    except (ValueError, TypeError, IndexError, AttributeError):
         return _today_ordinal()  # Fallback: treat as today (will be excluded by age filter)

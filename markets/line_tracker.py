@@ -27,7 +27,7 @@ Key outputs per player:
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 log = logging.getLogger(__name__)
 
@@ -262,7 +262,7 @@ def _get_latest_price(price_history: list | dict) -> float | None:
     if isinstance(price_history, (int, float)):
         return float(price_history)
     if isinstance(price_history, list) and price_history:
-        latest = sorted(price_history, key=lambda x: x.get("timestamp", ""), reverse=True)[0]
+        latest = max(price_history, key=lambda x: x.get("timestamp", ""))
         return latest.get("price")
     return None
 
@@ -272,7 +272,7 @@ def _get_opening_price(price_history: list | dict) -> float | None:
     if isinstance(price_history, (int, float)):
         return float(price_history)
     if isinstance(price_history, list) and price_history:
-        earliest = sorted(price_history, key=lambda x: x.get("timestamp", ""))[0]
+        earliest = min(price_history, key=lambda x: x.get("timestamp", ""))
         return earliest.get("price")
     return None
 
@@ -302,7 +302,7 @@ def _avg_implied_from_books(books: dict) -> float | None:
 def _get_latest_timestamp(all_prices: dict) -> str | None:
     """Find the most recent timestamp across all books and prices."""
     timestamps = []
-    for book, price_history in all_prices.items():
+    for price_history in all_prices.values():
         if isinstance(price_history, list):
             for entry in price_history:
                 ts = entry.get("timestamp")
@@ -316,10 +316,10 @@ def _compute_hours_since(timestamp: str | None) -> float:
     if not timestamp:
         return 999.0
     try:
-        ts = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
-        delta = datetime.now(timezone.utc) - ts
+        ts = datetime.fromisoformat(timestamp)
+        delta = datetime.now(UTC) - ts
         return delta.total_seconds() / 3600
-    except Exception:
+    except (ValueError, TypeError, OSError):
         return 999.0
 
 

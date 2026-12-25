@@ -18,7 +18,7 @@ and conditionally applies bounded adjustments.
 from __future__ import annotations
 
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -208,7 +208,7 @@ def _apply_change(
         _set_nested(current_weights, field_path, new_value)
 
         change_record = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "target": target,
             "field": ".".join(field_path),
             "old_value": round(value, 5),
@@ -277,7 +277,7 @@ def _parse_change(rec: dict) -> dict | None:
 
 def _write_changelog_entries(changes: list[dict], event_id: str):
     """Append model changes to CHANGELOG.md."""
-    timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    timestamp = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
     lines = [
         f"\n## [{timestamp}] — Post-Event Weight Update: {event_id}\n",
     ]

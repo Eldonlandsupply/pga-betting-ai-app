@@ -1,13 +1,7 @@
-import sys
 import unittest
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
+from datetime import UTC, datetime, timedelta
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from scripts.validate_event_packet import validate_packet  # noqa: E402
+from scripts.validate_event_packet import validate_packet
 
 
 class ValidateEventPacketTests(unittest.TestCase):
@@ -47,14 +41,14 @@ class ValidateEventPacketTests(unittest.TestCase):
         }
 
     def test_valid_packet(self) -> None:
-        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        now = datetime(2026, 1, 1, tzinfo=UTC)
         packet = self._base_packet(now)
 
         errors = validate_packet(packet, now=now)
         self.assertEqual(errors, [])
 
     def test_rejects_stale_markets_and_bad_thresholds(self) -> None:
-        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        now = datetime(2026, 1, 1, tzinfo=UTC)
         packet = {
             "event": {
                 "tournament": "Sample Open",
@@ -99,7 +93,7 @@ class ValidateEventPacketTests(unittest.TestCase):
         self.assertTrue(any("MISSING fields present" in error for error in errors))
 
     def test_rejects_missing_data_quality_required_fields(self) -> None:
-        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        now = datetime(2026, 1, 1, tzinfo=UTC)
         packet = self._base_packet(now)
         del packet["data_quality"]
 
@@ -110,7 +104,7 @@ class ValidateEventPacketTests(unittest.TestCase):
         self.assertIn("MISSING data_quality.missing_fields", errors)
 
     def test_rejects_non_numeric_probability_fields(self) -> None:
-        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        now = datetime(2026, 1, 1, tzinfo=UTC)
         packet = self._base_packet(now)
         recommendation = packet["recommendations"][0]
         recommendation["implied_probability"] = "0.42"
@@ -124,7 +118,7 @@ class ValidateEventPacketTests(unittest.TestCase):
         self.assertIn("recommendations[1] confidence must be number", errors)
 
     def test_rejects_non_string_market_timestamp(self) -> None:
-        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        now = datetime(2026, 1, 1, tzinfo=UTC)
         packet = self._base_packet(now)
         packet["markets"][0]["timestamp"] = 1234567890
 
