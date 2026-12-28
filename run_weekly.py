@@ -25,6 +25,7 @@ import argparse
 import logging
 import sys
 from datetime import datetime
+from pathlib import Path
 
 from audit.post_event_audit import run_post_event_audit
 from audit.weight_updater import check_and_update_weights
@@ -49,16 +50,29 @@ from reports.post_event_report import publish_post_event_report
 from reports.weekly_card_report import publish_weekly_card
 from simulations.run_simulation import run_tournament_simulation
 
-# Logging setup
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-    handlers=[
-        logging.StreamHandler(sys.stdout),
-        logging.FileHandler(f"logs/pipeline_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
-    ],
-)
 log = logging.getLogger("run_weekly")
+
+
+def configure_logging(log_dir: str | Path = "logs") -> Path:
+    """
+    Configure stdout and file logging for a pipeline run.
+
+    Creates ``log_dir`` when it is missing so a fresh checkout can start
+    without a pre-existing ``logs/`` folder. Importing this module does
+    not configure logging or write files.
+    """
+    log_file = Path(log_dir) / f"pipeline_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+    log_file.parent.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+        handlers=[
+            logging.StreamHandler(sys.stdout),
+            logging.FileHandler(log_file),
+        ],
+        force=True,
+    )
+    return log_file
 
 
 def run_pre_event_pipeline(event_id: str, dry_run: bool = False):
@@ -161,6 +175,7 @@ def run_post_event_pipeline(event_id: str):
 
 
 def main():
+    configure_logging()
     parser = argparse.ArgumentParser(description="PGA Betting AI — Weekly Pipeline")
     parser.add_argument(
         "--mode",
