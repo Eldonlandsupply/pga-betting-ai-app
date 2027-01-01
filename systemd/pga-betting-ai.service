@@ -30,5 +30,13 @@ SyslogIdentifier=pga-betting-ai
 # Fail loudly, do not restart (batch job)
 Restart=no
 
+# Least-privilege hardening for a local batch job
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/home/pi/pga-betting-ai-app/output
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
 [Install]
 WantedBy=multi-user.target

@@ -26,6 +26,8 @@ import logging
 from datetime import UTC, datetime
 from pathlib import Path
 
+from ingest.safe_ids import require_safe_id
+
 log = logging.getLogger(__name__)
 
 # Failure cause taxonomy
@@ -501,6 +503,7 @@ def _generate_recommendations(
 
 def _load_picks_log(event_id: str) -> list:
     """Load pre-event picks log from disk."""
+    event_id = require_safe_id(event_id)
     log_path = Path(f"picks/logs/{event_id}_picks.json")
     if not log_path.exists():
         log.warning(f"Picks log not found: {log_path}")
@@ -511,6 +514,7 @@ def _load_picks_log(event_id: str) -> list:
 
 def _save_audit_artifact(event_id: str, audit_output: dict):
     """Save audit output to the audit history directory."""
+    event_id = require_safe_id(event_id)
     audit_dir = Path("audit/history")
     audit_dir.mkdir(parents=True, exist_ok=True)
     out_path = audit_dir / f"{event_id}_audit.json"

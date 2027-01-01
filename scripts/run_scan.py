@@ -107,8 +107,8 @@ def _call_llm(packet: dict, model: str, api_key: str, dry_run: bool) -> str:
             data = json.loads(resp.read())
             return data["choices"][0]["message"]["content"]
     except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", "replace")
-        log.error("OpenAI API error %s: %s", exc.code, body)
+        # Do not log response bodies: they can echo request metadata.
+        log.error("OpenAI API error HTTP %s", exc.code)
         raise SystemExit(1)
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError, IndexError, TypeError, OSError) as exc:
         log.error("LLM call failed: %s", exc)

@@ -23,10 +23,13 @@ import logging
 import os
 from pathlib import Path
 
+from ingest.safe_ids import require_safe_id
+
 log = logging.getLogger(__name__)
 
 def ingest_markets(event_id: str) -> dict[str, dict]:
     """Ingest market prices. Returns per-player, per-market, per-book price history."""
+    event_id = require_safe_id(event_id)
     # Try event_packet format (compatible with existing input/current_event.json)
     packet_path = Path("input/current_event.json")
     if packet_path.exists():
