@@ -38,6 +38,7 @@ from features.volatility import build_volatility_profiles
 from ingest.field_ingest import ingest_field
 from ingest.market_ingest import ingest_markets
 from ingest.results_ingest import ingest_results
+from ingest.safe_ids import require_safe_id
 from ingest.schedule_ingest import detect_current_event
 from ingest.stats_ingest import ingest_player_stats
 from ingest.weather_ingest import ingest_weather
@@ -196,6 +197,12 @@ def main():
             sys.exit(1)
         event_id = event["event_id"]
         log.info(f"Auto-detected event: {event['display_name']} (ID: {event_id})")
+
+    try:
+        event_id = require_safe_id(event_id)
+    except ValueError as exc:
+        log.error("%s", exc)
+        sys.exit(1)
 
     if args.mode in ("pre_event", "final"):
         run_pre_event_pipeline(event_id, dry_run=args.dry_run)

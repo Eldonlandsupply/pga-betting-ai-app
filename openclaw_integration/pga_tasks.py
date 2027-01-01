@@ -41,6 +41,22 @@ VENV_PYTHON = PGA_REPO / ".venv" / "bin" / "python3"
 PYTHON = str(VENV_PYTHON) if VENV_PYTHON.exists() else sys.executable
 
 
+def resolve_packet_path(packet_path: str) -> Path | None:
+    """Accept only an existing JSON file path from the operator."""
+    if not packet_path or not isinstance(packet_path, str):
+        return None
+    path = Path(packet_path).expanduser()
+    if path.suffix.lower() != ".json":
+        return None
+    try:
+        resolved = path.resolve()
+    except OSError:
+        return None
+    if not resolved.is_file():
+        return None
+    return resolved
+
+
 def _run(cmd: list[str], timeout: int = 120) -> tuple[int, str, str]:
     """Run subprocess, return (returncode, stdout, stderr)."""
     result = subprocess.run(
@@ -84,12 +100,12 @@ async def handle_run_pga_scan(args: dict[str, Any]) -> str:
             "❌ run pga scan requires --packet_path argument.\n"
             "Example: run pga scan --packet_path /home/pi/events/this_week.json"
         )
-    packet_path = Path(packet_path)
-    if not packet_path.exists():
-        return f"❌ Packet file not found: {packet_path}"
+    resolved_packet = resolve_packet_path(str(packet_path))
+    if resolved_packet is None:
+        return "❌ Packet path must be an existing .json file."
 
     dry_run = args.get("dry_run", False)
-    cmd = [PYTHON, str(PGA_REPO / "scripts" / "run_scan.py"), "--packet", str(packet_path)]
+    cmd = [PYTHON, str(PGA_REPO / "scripts" / "run_scan.py"), "--packet", str(resolved_packet)]
     if dry_run:
         cmd.append("--dry-run")
 
@@ -115,11 +131,11 @@ async def handle_generate_pga_picks(args: dict[str, Any]) -> str:
             "❌ generate pga picks requires --packet_path.\n"
             "Example: generate pga picks --packet_path /home/pi/events/this_week.json"
         )
-    packet_path = Path(packet_path)
-    if not packet_path.exists():
-        return f"❌ Packet file not found: {packet_path}"
+    resolved_packet = resolve_packet_path(str(packet_path))
+    if resolved_packet is None:
+        return "❌ Packet path must be an existing .json file."
 
-    cmd = [PYTHON, str(PGA_REPO / "scripts" / "run_scan.py"), "--packet", str(packet_path)]
+    cmd = [PYTHON, str(PGA_REPO / "scripts" / "run_scan.py"), "--packet", str(resolved_packet)]
     try:
         rc, stdout, stderr = await asyncio.to_thread(_run, cmd, timeout=180)
         output = (stdout + stderr).strip()

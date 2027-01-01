@@ -5,6 +5,8 @@ import json
 import logging
 from pathlib import Path
 
+from ingest.safe_ids import require_safe_id
+
 log = logging.getLogger(__name__)
 
 def ingest_results(event_id: str) -> dict:
@@ -17,6 +19,7 @@ def ingest_results(event_id: str) -> dict:
         "round_by_round": {player_id: [r1, r2, r3, r4]}
       }
     """
+    event_id = require_safe_id(event_id)
     results_path = Path(f"input/{event_id}_results.json")
     if results_path.exists():
         log.info(f"Loading results: {results_path}")

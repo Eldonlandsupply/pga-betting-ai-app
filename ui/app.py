@@ -13,7 +13,7 @@ Pages:
 """
 
 import json
-import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -27,6 +27,18 @@ except ImportError:
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+
+def _safe_child(base: Path, name: str) -> Path | None:
+    """Return ``base/name`` only when the resolved path stays under ``base``."""
+    if not name or Path(name).name != name:
+        return None
+    candidate = (base / name).resolve()
+    try:
+        candidate.relative_to(base.resolve())
+    except ValueError:
+        return None
+    return candidate
 
 # --- Page configuration ---
 st.set_page_config(
@@ -68,8 +80,8 @@ if page == "Weekly Card":
         st.info("No betting cards generated yet. Run `python run_weekly.py` to generate picks.")
         st.code("python run_weekly.py --mode pre_event", language="bash")
     else:
-        card_path = output_dir / f"{selected_event}.md"
-        if card_path.exists():
+        card_path = _safe_child(output_dir, f"{selected_event}.md")
+        if card_path is not None and card_path.exists():
             content = card_path.read_text()
             st.markdown(content)
         else:
@@ -80,11 +92,23 @@ if page == "Weekly Card":
         with col1:
             if st.button("🔄 Run Pre-Event Pipeline", use_container_width=True):
                 st.info("Running pipeline... check terminal for progress.")
-                os.system("python run_weekly.py --mode pre_event --dry_run")
+                subprocess.run(
+                    [sys.executable, "run_weekly.py", "--mode", "pre_event", "--dry_run"],
+                    cwd=ROOT,
+                    check=False,
+                )
         with col2:
             if st.button("📊 Dry Run (Validate Only)", use_container_width=True):
                 st.info("Validating event packet...")
-                os.system("python scripts/validate_event_packet.py input/current_event.json")
+                subprocess.run(
+                    [
+                        sys.executable,
+                        "scripts/validate_event_packet.py",
+                        "input/current_event.json",
+                    ],
+                    cwd=ROOT,
+                    check=False,
+                )
 
 
 # ---------------------------------------------------------------------------
@@ -224,8 +248,8 @@ elif page == "Post-Event Audit":
         st.code("python run_weekly.py --mode post_event", language="bash")
     else:
         selected_audit = st.selectbox("Audit Report", [f.name for f in audit_files])
-        audit_path = ROOT / "output" / selected_audit
-        if audit_path.exists():
+        audit_path = _safe_child(ROOT / "output", selected_audit)
+        if audit_path is not None and audit_path.exists():
             st.markdown(audit_path.read_text())
 
 

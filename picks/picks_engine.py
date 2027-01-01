@@ -36,6 +36,8 @@ from typing import Any
 
 import yaml
 
+from ingest.safe_ids import require_safe_id
+
 log = logging.getLogger(__name__)
 
 with open("configs/model_weights.yaml") as f:
@@ -479,6 +481,7 @@ def _build_supporting_reasons(pid: str, market_type: str, model: dict, tracker: 
 
 def _save_picks_log(event_id: str, picks: list[dict]):
     """Persist picks log to disk for post-event audit."""
+    event_id = require_safe_id(event_id)
     log_dir = Path("picks/logs")
     log_dir.mkdir(parents=True, exist_ok=True)
     out_path = log_dir / f"{event_id}_picks.json"

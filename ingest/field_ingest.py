@@ -11,10 +11,13 @@ import logging
 import os
 from pathlib import Path
 
+from ingest.safe_ids import require_safe_id
+
 log = logging.getLogger(__name__)
 
 def ingest_field(event_id: str) -> list[dict]:
     """Return list of player dicts for the event field."""
+    event_id = require_safe_id(event_id)
     # Check for manual field file first
     manual = Path(f"input/{event_id}_field.json")
     if manual.exists():

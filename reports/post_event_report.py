@@ -5,9 +5,12 @@ import logging
 from datetime import UTC, datetime
 from pathlib import Path
 
+from ingest.safe_ids import require_safe_id
+
 log = logging.getLogger(__name__)
 
 def publish_post_event_report(event_id: str, audit_output: dict, weight_changes) -> Path:
+    event_id = require_safe_id(event_id)
     out_dir = Path("output")
     out_dir.mkdir(parents=True, exist_ok=True)
     ts = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
